@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "mr_crip_client",
+	"version": "${version}",
+	"name": "MR_CRIP Client",
+	"description": "Lightweight client-side Fabric mod that displays MR_CRIP Client activity, Minecraft version, and server IP in Discord Rich Presence.",
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.mrcrip.client.MrCripClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": ">=26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}
