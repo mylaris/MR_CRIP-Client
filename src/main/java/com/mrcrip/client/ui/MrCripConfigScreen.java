@@ -29,7 +29,7 @@ public class MrCripConfigScreen extends Screen {
 		int startY = height / 2 - 42;
 
 		int titleWidth = font.width(title);
-		addRenderableOnly(new StringWidget(
+		addRenderableWidget(new StringWidget(
 				(width - titleWidth) / 2,
 				Math.max(20, startY - 36),
 				titleWidth,
@@ -77,6 +77,6 @@ public class MrCripConfigScreen extends Screen {
 	public void onClose() {
 		config.save();
 		MrCripClient.refreshPresence();
-		minecraft.gui.setScreen(parent);
+		ScreenOpener.open(minecraft, parent);
 	}
 }

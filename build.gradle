@@ -1,8 +1,50 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 }
 
-version = project.mod_version
+def targets = [
+	'1.21.11': [
+		mcVersion: '1.21.11',
+		fapiVersion: '0.141.7+1.21.11',
+		modmenuVersion: '17.0.1',
+		javaVersion: 21,
+		loaderDep: '>=0.18.0',
+		mcDep: '1.21.11',
+		mcSuffix: '1.21.11',
+		isRemap: true
+	],
+	'26.1-26.3': [
+		mcVersion: '26.3',
+		fapiVersion: '0.170.0+26.3',
+		modmenuVersion: '21.0.3',
+		javaVersion: 25,
+		loaderDep: '>=0.20.1',
+		mcDep: '>=26.1 <26.4',
+		mcSuffix: '26.1-26.3',
+		isRemap: false
+	],
+	'26.4': [
+		mcVersion: '26.4.1',
+		fapiVersion: '0.170.1+26.4.1',
+		modmenuVersion: '22.0.0-rc.3',
+		javaVersion: 25,
+		loaderDep: '>=0.20.1',
+		mcDep: '>=26.4',
+		mcSuffix: '26.4',
+		isRemap: false
+	]
+]
+
+def targetName = (findProperty('target') ?: '26.1-26.3').toString()
+if (!targets.containsKey(targetName)) {
+	throw new GradleException("Unknown target '${targetName}'. Supported targets: ${targets.keySet().join(', ')}")
+}
+def cfg = targets[targetName]
+
+apply plugin: cfg.isRemap ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+version = "${project.mod_version}+mc${cfg.mcSuffix}"
 group = project.maven_group
 
 base {
@@ -17,27 +59,50 @@ repositories {
 }
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
+	minecraft "com.mojang:minecraft:${cfg.mcVersion}"
+	if (cfg.isRemap) {
+		mappings loom.officialMojangMappings()
+		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		modImplementation "net.fabricmc.fabric-api:fabric-api:${cfg.fapiVersion}"
+		modImplementation "com.terraformersmc:modmenu:${cfg.modmenuVersion}"
+	} else {
+		implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		implementation "net.fabricmc.fabric-api:fabric-api:${cfg.fapiVersion}"
+		implementation "com.terraformersmc:modmenu:${cfg.modmenuVersion}"
+	}
+}
+
+sourceSets {
+	main {
+		java {
+			srcDir(cfg.isRemap ? "versions/${cfg.mcVersion}/java" : 'versions/unobf/java')
+		}
+	}
 }
 
 processResources {
-	def version = project.version
-	inputs.property "version", version
+	inputs.property 'version', project.version
+	inputs.property 'minecraft_dependency', cfg.mcDep
+	inputs.property 'loader_dependency', cfg.loaderDep
+	inputs.property 'java_version', cfg.javaVersion
 
-	filesMatching("fabric.mod.json") {
-		expand "version": version
+	filesMatching('fabric.mod.json') {
+		expand(
+			'version': project.version,
+			'minecraft_dependency': cfg.mcDep,
+			'loader_dependency': cfg.loaderDep,
+			'java_version': cfg.javaVersion
+		)
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
+	it.options.release = cfg.javaVersion
 }
 
 java {
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	def javaVer = JavaVersion.toVersion(cfg.javaVersion)
+	sourceCompatibility = javaVer
+	targetCompatibility = javaVer
 	withSourcesJar()
 }
