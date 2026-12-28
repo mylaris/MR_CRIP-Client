@@ -10,7 +10,6 @@ import java.util.Objects;
 public class PresenceManager {
 	private static final String STATE_MAIN_MENU = "В главном меню";
 	private static final String STATE_SINGLEPLAYER = "Одиночная игра";
-	private static final String STATE_MULTIPLAYER_HIDDEN = "В мультиплеере";
 
 	private final DiscordIpcClient ipcClient;
 	private final ModConfig config;
@@ -64,13 +63,13 @@ public class PresenceManager {
 			return STATE_SINGLEPLAYER;
 		}
 		if (!config.showServerIp) {
-			return STATE_MULTIPLAYER_HIDDEN;
+			return null;
 		}
 		ServerData server = client.getCurrentServer();
 		if (server != null && server.ip != null && !server.ip.isBlank()) {
 			return server.ip;
 		}
-		return STATE_MULTIPLAYER_HIDDEN;
+		return null;
 	}
 
 	private void apply(String details, String state) {
