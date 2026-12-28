@@ -1,0 +1,39 @@
+# Gradle
+.gradle/
+build/
+out/
+gradle-app.setting
+
+# Fabric Loom / Minecraft
+run/
+.fabric/
+*.log
+hs_err_pid*
+replay_pid*
+
+# Compiled Java / JVM
+*.class
+*.jar
+*.war
+*.ear
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.eclipse/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Environment
+.env
+.env.local
