@@ -1,0 +1,6 @@
+{
+	"screen.mr_crip_client.config.title": "Настройки MR_CRIP Client",
+	"option.mr_crip_client.discord_rpc": "Discord RPC",
+	"option.mr_crip_client.show_game_version": "Показывать версию игры",
+	"option.mr_crip_client.show_server_ip": "Показывать IP сервера"
+}

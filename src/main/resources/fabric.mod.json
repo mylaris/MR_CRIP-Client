@@ -9,6 +9,9 @@
 	"entrypoints": {
 		"client": [
 			"com.mrcrip.client.MrCripClient"
+		],
+		"modmenu": [
+			"com.mrcrip.client.ui.ModMenuIntegration"
 		]
 	},
 	"depends": {
