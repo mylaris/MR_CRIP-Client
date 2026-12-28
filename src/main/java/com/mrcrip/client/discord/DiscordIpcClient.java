@@ -34,7 +34,9 @@ public class DiscordIpcClient {
 	/**
 	 * Discord Application ID from Discord Developer Portal.
 	 */
-	public static final String CLIENT_ID = "YOUR_DISCORD_CLIENT_ID";
+	public static final String CLIENT_ID = "1587060125225590887";
+	public static final String LARGE_IMAGE_KEY = "logo";
+	public static final String LARGE_IMAGE_TEXT = "MR_CRIP Client";
 
 	private static final Logger LOGGER = LoggerFactory.getLogger("mr_crip_client");
 	private static final int OP_HANDSHAKE = 0;
@@ -168,6 +170,9 @@ public class DiscordIpcClient {
 		if (state != null && !state.isBlank()) {
 			json.append("\"state\":").append(jsonString(state)).append(',');
 		}
+		json.append("\"assets\":{\"large_image\":").append(jsonString(LARGE_IMAGE_KEY))
+				.append(",\"large_text\":").append(jsonString(LARGE_IMAGE_TEXT))
+				.append("},");
 		json.append("\"timestamps\":{\"start\":").append(sessionStartEpochSeconds).append("}}");
 		return json.toString();
 	}
